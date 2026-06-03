@@ -27,7 +27,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "Bearer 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"
+              "value": "Bearer TU_API_KEY_AQUI"
             }
           ]
         },
