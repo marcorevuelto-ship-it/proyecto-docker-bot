@@ -1,0 +1,101 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "generar-entorno",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "432c2586-9941-415f-85b4-ba4d61ed95f7",
+      "name": "Webhook",
+      "webhookId": "63ac8275-d3f7-4044-9270-14e14c91fe04"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Eres experto en Docker. Cuando el usuario describa un entorno, responde SOLO con un fichero docker-compose.yml válido. Sin explicaciones, solo el YAML.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"={{ $json.body.mensaje }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "cb070e8e-1dea-4ee4-a361-14cf4311e556",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=={{ $json.choices[0].message.content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        416,
+        0
+      ],
+      "id": "c609860e-c3a0-4f7c-a87b-3d11a2e7db71",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e44196cc-7ea5-42cc-be57-2e6f3c3c9cbe",
+  "meta": {
+    "instanceId": "8d0d684a2dc210594997c25935b595f61e10203d108aded0d5ddfeb2b10948c0"
+  },
+  "nodeGroups": [],
+  "id": "jaHusLJoVZngYKUa",
+  "tags": []
+}
